@@ -1,0 +1,29 @@
+# 可选：加载本地敏感配置（复制 application-secrets.yml.example 为 application-secrets.yml 并填写）
+spring:
+  config:
+    import: optional:file:./application-secrets.yml
+  application:
+    name: java-backend
+  datasource:
+    url: jdbc:mysql://localhost:3306/my_agent?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: ${MYSQL_USER:root}
+    password: ${MYSQL_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+    database-platform: org.hibernate.dialect.MySQLDialect
+
+# my-agent 推理服务（与《设计说明》一致）
+app:
+  agent:
+    url: http://localhost:8000
+    timeout: 120000
+  # JWT（生产环境请在 application-secrets.yml 中覆盖 secret）
+  jwt:
+    secret: ${JWT_SECRET:default-secret-key-at-least-32-bytes-long-for-hs256}
+    expiration-ms: ${JWT_EXPIRATION_MS:604800000}

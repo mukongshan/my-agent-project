@@ -1,0 +1,12 @@
+collection_name: agent_knowledge_base
+persist_directory: chroma_db
+k: 3
+data_path: data
+md5_hex_store_path: md5_hex_store.txt
+allowed_file_types:
+  [".txt", ".pdf", ".md", ".docx", ".xlsx", ".csv", ".json", ".html", ".htm"]
+
+chunk_size: 256
+chunk_overlap: 32
+separators:
+  ["\n\n", "\n", ".", "!", "?", ",", " ", "。", "！", "？", "，", "　"]

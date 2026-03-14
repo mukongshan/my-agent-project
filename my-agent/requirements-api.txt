@@ -1,0 +1,4 @@
+# HTTP API 依赖（在项目已有依赖基础上安装）
+fastapi>=0.100.0
+uvicorn[standard]>=0.22.0
+pydantic>=2.0.0
