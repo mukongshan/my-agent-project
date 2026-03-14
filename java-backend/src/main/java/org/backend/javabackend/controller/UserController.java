@@ -1,25 +1,21 @@
 package org.backend.javabackend.controller;
 
 import org.backend.javabackend.annotation.CurrentUserId;
-import org.backend.javabackend.dto.LoginRequest;
-import org.backend.javabackend.dto.LoginResponse;
-import org.backend.javabackend.dto.RegisterRequest;
-import org.backend.javabackend.dto.UpdateProfileRequest;
-import org.backend.javabackend.dto.UserProfileResponse;
+import org.backend.javabackend.dto.*;
 import org.backend.javabackend.service.UserService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 /**
- * 注册、登录、个人资料（无需鉴权的接口在 Auth 下，profile 需登录）
+ * 用户相关接口：注册、登录、身份认证、个人资料
  */
 @RestController
-@RequestMapping("/api/auth")
-public class AuthController {
+@RequestMapping("/api/users")
+public class UserController {
 
     private final UserService userService;
 
-    public AuthController(UserService userService) {
+    public UserController(UserService userService) {
         this.userService = userService;
     }
 

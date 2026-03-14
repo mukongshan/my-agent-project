@@ -5,6 +5,7 @@ if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
 
 from langchain.agents import create_agent
+from langchain_core.messages import AIMessage
 from model.factory import chat_model
 from utils.prompt_loader import load_system_prompt
 from agent.tools.agent_tools import *
@@ -34,10 +35,16 @@ class ReactAgent:
         input_dict = {"messages": messages}
 
         res = self.agent.stream(input_dict, stream_mode="values", context={"report": False})
+        last_content = ""
         for chunk in res:
             latest_message = chunk["messages"][-1]
-            if latest_message.content:
-                yield latest_message.content.strip() + "\n"
+            if isinstance(latest_message, AIMessage) and latest_message.content:
+                content = latest_message.content
+                if content.startswith(last_content):
+                    delta = content[len(last_content):]
+                    if delta:
+                        yield delta
+                last_content = content
 
     def execute_stream_legacy(self, query):
         """兼容仅传 query 的旧用法（如 Streamlit）"""

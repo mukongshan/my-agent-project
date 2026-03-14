@@ -58,7 +58,7 @@ export interface UserProfile {
  */
 export async function login(params: LoginParams): Promise<LoginResponse> {
   const backendParams = { phone: params.username, password: params.password };
-  const response = await post<LoginResponse>('/auth/login', backendParams, { skipAuth: true });
+  const response = await post<LoginResponse>('/users/login', backendParams, { skipAuth: true });
   
   // 保存 Token 和用户信息
   if (response.data) {
@@ -83,7 +83,7 @@ export async function register(params: RegisterParams): Promise<LoginResponse> {
     password: params.password,
   };
   
-  const response = await post<LoginResponse>('/auth/register', backendParams, { skipAuth: true });
+  const response = await post<LoginResponse>('/users/register', backendParams, { skipAuth: true });
   
   // 注册成功后自动保存 Token 和用户信息
   if (response.data) {
@@ -102,7 +102,7 @@ export async function register(params: RegisterParams): Promise<LoginResponse> {
  * 获取用户信息
  */
 export async function getUserProfile(): Promise<UserProfile> {
-  const response = await get<UserProfile>('/auth/profile');
+  const response = await get<UserProfile>('/users/profile');
   return response.data;
 }
 
@@ -113,5 +113,5 @@ export async function updateUserProfile(params: {
   nickname?: string;
   avatar?: string;
 }): Promise<void> {
-  await put('/auth/profile', params);
+  await put('/users/profile', params);
 }

@@ -1,0 +1,30 @@
+# 本地开发配置（仅在本机生效，已被 .gitignore 忽略）
+
+spring:
+  datasource:
+    # 本地数据库连接（根据你自己的环境修改）
+    url: jdbc:mysql://localhost:3306/cleaner_support?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
+    username: kongshan # ← 本地数据库用户名
+    password: zmt20041204 # ← 本地数据库密码
+
+app:
+  # JWT 密钥（只在本地/测试环境使用，生产建议用环境变量）
+  jwt:
+    secret: cleaner-support-agent-secret-key-for-jwt-token-generation-2024
+
+  dify:
+    # Dify API Key（从 Dify 平台获取），在这里配置本地使用的 key
+    api-key: app-otam2lasE8rGqIzVKzDPuGou
+
+  image-recognition:
+    qwen-vl:
+      # Qwen-VL API Key（从阿里云 DashScope 获取）
+      api-key: sk-63ecb03678ab44d0a1ede62711dadfb0
+
+seafile:
+  # Seafile 相关敏感信息也只放在本地文件中
+  # 若后端获取下载链接仍 401，请检查：1) 启动日志里打印的 token 前 8 位是否与此处一致；2) 是否设置了环境变量 SEAFILE_REPO_TOKEN（会覆盖此处）
+  server-url: https://box.nju.edu.cn
+  repo-id: 9136e9de-f49e-45f6-9aff-9e3abe07a257
+  repo-token: 87309289057761edd95814ba57e0655f84201144
+  repo-password:

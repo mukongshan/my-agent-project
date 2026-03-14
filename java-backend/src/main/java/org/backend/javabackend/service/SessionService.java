@@ -1,5 +1,10 @@
 package org.backend.javabackend.service;
 
+import org.backend.javabackend.dto.CreateSessionRequest;
+import org.backend.javabackend.dto.MessageResponse;
+import org.backend.javabackend.dto.SessionDetailResponse;
+import org.backend.javabackend.dto.SessionSummaryResponse;
+import org.backend.javabackend.entity.Message;
 import org.backend.javabackend.entity.Session;
 import org.backend.javabackend.entity.User;
 import org.backend.javabackend.exception.ForbiddenException;
@@ -11,17 +16,21 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class SessionService {
 
     private final SessionRepository sessionRepository;
     private final MessageRepository messageRepository;
+    private final UserService userService;
 
     public SessionService(SessionRepository sessionRepository,
-                          MessageRepository messageRepository) {
+                          MessageRepository messageRepository,
+                          UserService userService) {
         this.sessionRepository = sessionRepository;
         this.messageRepository = messageRepository;
+        this.userService = userService;
     }
 
     @Transactional
@@ -56,5 +65,56 @@ public class SessionService {
         Session s = getBySessionIdAndUser(sessionId, user);
         messageRepository.deleteBySession(s);
         sessionRepository.delete(s);
+    }
+
+    @Transactional(readOnly = true)
+    public List<SessionSummaryResponse> listSessionSummaries(String userId) {
+        User user = userService.getByUserId(userId);
+        List<Session> list = listByUser(user);
+        return list.stream()
+                .map(s -> SessionSummaryResponse.builder()
+                        .id(s.getSessionId())
+                        .title(s.getTitle())
+                        .messageCount(0)
+                        .updatedAt(s.getUpdatedAt())
+                        .build())
+                .collect(Collectors.toList());
+    }
+
+    @Transactional
+    public SessionSummaryResponse createSession(String userId, CreateSessionRequest req) {
+        User user = userService.getByUserId(userId);
+        String title = req != null && req.getTitle() != null ? req.getTitle() : "新对话";
+        Session s = create(user, title);
+        return SessionSummaryResponse.builder()
+                .id(s.getSessionId())
+                .title(s.getTitle())
+                .messageCount(0)
+                .updatedAt(s.getUpdatedAt())
+                .build();
+    }
+
+    @Transactional(readOnly = true)
+    public SessionDetailResponse getSessionDetail(String userId, String sessionId) {
+        User user = userService.getByUserId(userId);
+        Session s = getBySessionIdAndUser(sessionId, user);
+        List<Message> messages = messageRepository.findBySessionOrderByTimestampAsc(s);
+        List<MessageResponse> msgRes = messages.stream()
+                .map(m -> MessageResponse.builder()
+                        .role(m.getRole().name())
+                        .content(m.getContent())
+                        .timestamp(m.getTimestamp())
+                        .build())
+                .collect(Collectors.toList());
+        return SessionDetailResponse.builder()
+                .id(s.getSessionId())
+                .messages(msgRes)
+                .build();
+    }
+
+    @Transactional
+    public void deleteSession(String userId, String sessionId) {
+        User user = userService.getByUserId(userId);
+        delete(sessionId, user);
     }
 }

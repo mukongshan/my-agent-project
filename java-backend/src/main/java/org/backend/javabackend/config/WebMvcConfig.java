@@ -22,12 +22,12 @@ public class WebMvcConfig implements WebMvcConfigurer {
         resolvers.add(new CurrentUserIdResolver());
     }
 
-    /** 会话、发消息、个人资料需登录；注册、登录接口不校验 */
+    /** 会话、消息、聊天、用户资料需登录；用户注册、登录接口不校验 */
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(authInterceptor)
-                .addPathPatterns("/api/sessions", "/api/sessions/**", "/api/chat", "/api/auth/profile")
-                .excludePathPatterns("/api/auth/register", "/api/auth/login");
+                .addPathPatterns("/api/sessions", "/api/sessions/**", "/api/chat", "/api/users/profile", "/api/users/profile/**")
+                .excludePathPatterns("/api/users/register", "/api/users/login");
     }
 
     /**
